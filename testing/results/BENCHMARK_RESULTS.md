@@ -349,6 +349,189 @@ Stage 3: Scale (t4g.small - ₹720/month, 2GB RAM)
 
 ---
 
+## Scenario 3: Full Stack (DB + Backend + Frontend)
+
+### React Frontend Memory Requirements
+
+| Serving Method | Memory Usage | Notes |
+|----------------|--------------|-------|
+| **Nginx (static)** | ~5MB | Serves pre-built React bundle |
+| **Node SSR (Next.js)** | 80-150MB | Server-side rendering |
+| **Bun SSR** | 50-100MB | Faster than Node |
+
+**Recommendation:** Use **Nginx** to serve React as static files (~5MB) for MVP.
+
+---
+
+### Full Stack Memory Budget
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    t4g.nano (512MB)                         │
+├─────────────────────────────────────────────────────────────┤
+│  OS    │ PostgreSQL │   Backend   │  React (Nginx)         │
+│  50MB  │   150MB    │   varies    │     ~5MB               │
+└─────────────────────────────────────────────────────────────┘
+                     ~307MB for backend
+```
+
+### Full Stack Configurations
+
+#### Config A: Rust + React (Maximum Efficiency)
+```
+┌────────────────────────────────────────────────────────────┐
+│ Component        │ Memory │ Notes                          │
+├──────────────────┼────────┼────────────────────────────────┤
+│ OS               │ 50MB   │ Linux base                     │
+│ PostgreSQL       │ 150MB  │ Database                       │
+│ Rust Actix API   │ 1.5MB  │ Backend                        │
+│ Nginx + React    │ 5MB    │ Frontend (static)              │
+├──────────────────┼────────┼────────────────────────────────┤
+│ **Total**        │ 207MB  │ **305MB headroom!**            │
+└────────────────────────────────────────────────────────────┘
+```
+✅ Can add Redis (25MB), more services, or run multiple frontends!
+
+#### Config B: Go + React (Balanced)
+```
+┌────────────────────────────────────────────────────────────┐
+│ Component        │ Memory │ Notes                          │
+├──────────────────┼────────┼────────────────────────────────┤
+│ OS               │ 50MB   │ Linux base                     │
+│ PostgreSQL       │ 150MB  │ Database                       │
+│ Go Fiber API     │ 8MB    │ Backend                        │
+│ Nginx + React    │ 5MB    │ Frontend (static)              │
+├──────────────────┼────────┼────────────────────────────────┤
+│ **Total**        │ 213MB  │ **299MB headroom!**            │
+└────────────────────────────────────────────────────────────┘
+```
+✅ Plenty of room for growth!
+
+#### Config C: NestJS + React (Developer Friendly)
+```
+┌────────────────────────────────────────────────────────────┐
+│ Component        │ Memory │ Notes                          │
+├──────────────────┼────────┼────────────────────────────────┤
+│ OS               │ 50MB   │ Linux base                     │
+│ PostgreSQL       │ 150MB  │ Database                       │
+│ NestJS API       │ 43MB   │ Backend                        │
+│ Nginx + React    │ 5MB    │ Frontend (static)              │
+├──────────────────┼────────┼────────────────────────────────┤
+│ **Total**        │ 248MB  │ **264MB headroom**             │
+└────────────────────────────────────────────────────────────┘
+```
+✅ Works fine for MVP!
+
+---
+
+### How Many Frontends Can We Add?
+
+**Scenario:** 1 Backend + Multiple React Frontends (e.g., Admin Panel, Customer App, Partner Portal)
+
+| Backend | Backend Memory | Available for Frontends | # of React Apps (Nginx) |
+|---------|---------------|------------------------|------------------------|
+| **Rust Actix** | 1.5MB | 305MB | **~60 frontends!** |
+| **Go Fiber** | 8MB | 299MB | **~59 frontends** |
+| **NestJS** | 43MB | 264MB | **~52 frontends** |
+| **ElysiaJS** | 43MB | 264MB | **~52 frontends** |
+
+*Each Nginx instance serving React = ~5MB*
+
+**Realistic scenarios:**
+
+| Setup | Memory Breakdown | Fits? |
+|-------|-----------------|-------|
+| 1 Backend + 1 Frontend | 207-248MB | ✅ Easy |
+| 1 Backend + 2 Frontends | 212-253MB | ✅ Easy |
+| 1 Backend + 3 Frontends | 217-258MB | ✅ Easy |
+| 1 Backend + 5 Frontends | 227-268MB | ✅ Yes |
+| 1 Backend + 10 Frontends | 252-293MB | ✅ Yes |
+
+---
+
+### Full Stack with Multiple Frontends Example
+
+**SaaS MVP: Admin + Customer + Public Site**
+
+#### With Go Fiber:
+```
+┌────────────────────────────────────────────────────────────┐
+│ Component           │ Memory │ Purpose                     │
+├─────────────────────┼────────┼─────────────────────────────┤
+│ OS                  │ 50MB   │ Linux                       │
+│ PostgreSQL          │ 150MB  │ Database                    │
+│ Go Fiber API        │ 8MB    │ Single backend for all      │
+│ Nginx (Admin)       │ 5MB    │ React Admin Panel           │
+│ Nginx (Customer)    │ 5MB    │ React Customer App          │
+│ Nginx (Public)      │ 5MB    │ React Marketing Site        │
+├─────────────────────┼────────┼─────────────────────────────┤
+│ **Total**           │ 223MB  │ **289MB headroom**          │
+└────────────────────────────────────────────────────────────┘
+```
+✅ **Full SaaS stack on ₹180/month!**
+
+#### With NestJS:
+```
+┌────────────────────────────────────────────────────────────┐
+│ Component           │ Memory │ Purpose                     │
+├─────────────────────┼────────┼─────────────────────────────┤
+│ OS                  │ 50MB   │ Linux                       │
+│ PostgreSQL          │ 150MB  │ Database                    │
+│ NestJS API          │ 43MB   │ Single backend for all      │
+│ Nginx (Admin)       │ 5MB    │ React Admin Panel           │
+│ Nginx (Customer)    │ 5MB    │ React Customer App          │
+│ Nginx (Public)      │ 5MB    │ React Marketing Site        │
+├─────────────────────┼────────┼─────────────────────────────┤
+│ **Total**           │ 258MB  │ **254MB headroom**          │
+└────────────────────────────────────────────────────────────┘
+```
+✅ **Still works great!**
+
+---
+
+### Full Stack with SSR (Next.js)
+
+If you need Server-Side Rendering:
+
+| Setup | Memory | Fits on t4g.nano? |
+|-------|--------|-------------------|
+| PostgreSQL + Go + Next.js (Node) | 150 + 8 + 100 = **258MB** | ✅ Yes |
+| PostgreSQL + NestJS + Next.js | 150 + 43 + 100 = **293MB** | ⚠️ Tight |
+| PostgreSQL + Rust + Next.js | 150 + 1.5 + 100 = **252MB** | ✅ Yes |
+
+**Recommendation:** For SSR, use Go/Rust backend to save memory for Next.js.
+
+---
+
+### Full Stack Decision Matrix
+
+| Your Need | Best Stack | Memory | Headroom |
+|-----------|-----------|--------|----------|
+| **Maximum efficiency** | Rust + Nginx + React | 207MB | 305MB |
+| **Balanced** | Go + Nginx + React | 213MB | 299MB |
+| **Fast development** | NestJS + Nginx + React | 248MB | 264MB |
+| **SSR needed** | Go + Next.js | 258MB | 254MB |
+| **Multiple frontends** | Go/Rust + Multiple Nginx | 223-233MB | 279-289MB |
+
+---
+
+### Pro Tips for Full Stack on t4g.nano
+
+1. **Always serve React as static files** via Nginx (~5MB) instead of Node dev server (~100MB)
+
+2. **Use a single backend** for multiple frontends - APIs are stateless
+
+3. **Build React locally**, deploy only the `build/` folder
+
+4. **Use Nginx as reverse proxy** to route:
+   - `/api/*` → Backend
+   - `/admin/*` → Admin React
+   - `/*` → Main React App
+
+5. **Consider CDN** (CloudFront) for React assets to reduce server load
+
+---
+
 ## Final Recommendation
 
 ### 🎯 For Prototype/MVP on ₹180/month:
