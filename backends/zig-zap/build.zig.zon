@@ -1,0 +1,15 @@
+.{
+    .name = "benchmark-zig-zap",
+    .version = "1.0.0",
+    .dependencies = .{
+        .zap = .{
+            .url = "https://github.com/zigzap/zap/archive/v0.8.0.tar.gz",
+            .hash = "122045659cc28c707660f27c00dd7096d2b4f77bb3cd0f34a20eca5f68e1eaa34aec",
+        },
+        .pg = .{
+            .url = "https://github.com/karlseguin/pg.zig/archive/master.tar.gz",
+            .hash = "1220e85459c64ef2210f71b8e295b25ae9e4e3f619e26d4fd1dc280f6f0c15b2c93f",
+        },
+    },
+    .paths = .{"."},
+}

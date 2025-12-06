@@ -1,0 +1,16 @@
+{
+  "name": "benchmark-elysiajs",
+  "version": "1.0.0",
+  "description": "ElysiaJS backend for AWS t4g.nano benchmark",
+  "scripts": {
+    "start": "bun run src/index.ts",
+    "dev": "bun --watch src/index.ts"
+  },
+  "dependencies": {
+    "elysia": "^1.1.25",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14"
+  }
+}

@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+vendor/
+target/
+zig-cache/
+zig-out/
+
+# Build outputs
+dist/
+build/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker volumes
+postgres_data/
+
+# JMeter results (keep test plans)
+testing/jmeter/results/
+*.jtl
+
+# Temp files
+*.tmp
+*.temp
+.cache/
+.claude/

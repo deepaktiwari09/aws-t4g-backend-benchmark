@@ -1,0 +1,155 @@
+x-common-env: &common-env
+  DATABASE_URL: postgres://bench:bench@postgres:5432/benchmark
+
+x-resource-limits: &resource-limits
+  deploy:
+    resources:
+      limits:
+        cpus: "2.0"
+        memory: 450M
+      reservations:
+        cpus: "0.5"
+        memory: 128M
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: benchmark-postgres
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench
+      POSTGRES_DB: benchmark
+    volumes:
+      - ./database/init:/docker-entrypoint-initdb.d
+      - ./database/postgresql.conf:/etc/postgresql/postgresql.conf
+      - pgdata:/var/lib/postgresql/data
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    ports:
+      - "5432:5432"
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bench -d benchmark"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - benchmark-net
+
+  nestjs:
+    build:
+      context: ./backends/nestjs
+      dockerfile: Dockerfile
+    container_name: benchmark-nestjs
+    platform: linux/arm64
+    environment:
+      <<: *common-env
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=384"
+      PORT: 3000
+    ports:
+      - "3001:3000"
+    <<: *resource-limits
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - benchmark-net
+    profiles:
+      - nestjs
+      - all
+
+  elysiajs:
+    build:
+      context: ./backends/elysiajs
+      dockerfile: Dockerfile
+    container_name: benchmark-elysiajs
+    platform: linux/arm64
+    environment:
+      <<: *common-env
+      PORT: 3000
+    ports:
+      - "3002:3000"
+    <<: *resource-limits
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - benchmark-net
+    profiles:
+      - elysiajs
+      - all
+
+  go-fiber:
+    build:
+      context: ./backends/go-fiber
+      dockerfile: Dockerfile
+    container_name: benchmark-go-fiber
+    platform: linux/arm64
+    environment:
+      <<: *common-env
+      GOMAXPROCS: "2"
+      PORT: 3000
+    ports:
+      - "3003:3000"
+    <<: *resource-limits
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - benchmark-net
+    profiles:
+      - go-fiber
+      - all
+
+  rust-actix:
+    build:
+      context: ./backends/rust-actix
+      dockerfile: Dockerfile
+    container_name: benchmark-rust-actix
+    platform: linux/arm64
+    environment:
+      <<: *common-env
+      RUST_LOG: warn
+      PORT: 3000
+    ports:
+      - "3004:3000"
+    <<: *resource-limits
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - benchmark-net
+    profiles:
+      - rust-actix
+      - all
+
+  zig-zap:
+    build:
+      context: ./backends/zig-zap
+      dockerfile: Dockerfile
+    container_name: benchmark-zig-zap
+    platform: linux/arm64
+    environment:
+      <<: *common-env
+      PORT: 3000
+    ports:
+      - "3005:3000"
+    <<: *resource-limits
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - benchmark-net
+    profiles:
+      - zig-zap
+      - all
+
+volumes:
+  pgdata:
+
+networks:
+  benchmark-net:
+    driver: bridge
